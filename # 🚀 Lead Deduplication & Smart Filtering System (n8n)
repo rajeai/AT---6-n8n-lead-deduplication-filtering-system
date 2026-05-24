@@ -1,0 +1,85 @@
+🔷 Title
+# 🚀 Lead Deduplication & Smart Filtering System (n8n)
+🔷 Overview
+This project is a real-world automation workflow built using n8n to handle lead data efficiently.
+
+It automatically:
+- Filters low-quality leads
+- Removes duplicate entries
+- Classifies leads into structured Google Sheets
+
+This system is designed for businesses handling high volumes of incoming leads from ads, websites, or CRM tools.
+🔷 Problem
+Businesses often face:
+- Duplicate leads
+- Low-quality or spam entries
+- Manual filtering effort
+- Wasted sales team time
+
+This workflow solves all these issues automatically.
+🔷 Solution
+The automation workflow:
+1. Captures incoming leads via webhook
+2. Applies validation rules (budget, location, message quality)
+3. Checks for duplicate entries using phone number
+4. Routes data into 3 categories:
+   - Qualified Leads
+   - Low Quality Leads
+   - Duplicate Leads
+🔷 Workflow Architecture
+Webhook → Data Processing → Quality Filter → Duplicate Check → Google Sheets Storage
+🔷 Features
+- Real-time lead processing
+- Smart filtering logic
+- Duplicate detection system
+- Multi-sheet data organization
+- Error handling enabled
+- Production-ready workflow
+🔷 Tech Stack
+- n8n (Workflow Automation)
+- Google Sheets (Database)
+- Webhooks (Lead Capture)
+🔷 Google Sheets Structure
+Each lead contains:
+- Name
+- Phone
+- Message
+- Budget
+- Location
+- Tag (Qualified / Low Quality / Duplicate)
+- Timestamp
+🔷 Use Cases
+- Real estate lead management
+- Marketing agencies
+- Facebook/Google Ads lead filtering
+- CRM pre-processing automation
+🔷 How to Use
+1. Import the workflow JSON into n8n
+2. Connect your Google Sheets account
+3. Update sheet names if needed
+4. Activate the workflow
+5. Send lead data to the webhook URL
+🔷 Sample Input (Webhook)
+{
+  "name": "Karthik",
+  "phone": "9876543210",
+  "email": "karthik@gmail.com",
+  "message": "Looking for 3BHK in Hyderabad with 60L budget",
+  "budget": 6000000,
+  "location": "Hyderabad",
+  "property_type": "3BHK",
+  "source": "Facebook",
+  "timestamp": "2026-05-24T12:00:00"
+}
+🔷 Output Behavior
+- Valid lead → Qualified Leads sheet
+- Invalid lead → Low Quality Leads sheet
+- Duplicate lead → Duplicate Leads sheet
+🔷 Error Handling
+- Workflow continues even if Google Sheets fails
+- Prevents data loss during API issues
+- 📁 Folder Structure
+/project-root
+ ├── workflow.json
+ ├── README.md
+ └── demo-video.mp4 

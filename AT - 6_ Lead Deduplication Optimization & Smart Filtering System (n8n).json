@@ -1,0 +1,741 @@
+{
+  "name": "AT - 6: Lead Deduplication Optimization & Smart Filtering System (n8n)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-filter",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -480,
+        -32
+      ],
+      "id": "bc922059-c9e4-4ee7-8c64-f60805718b19",
+      "name": "Webhook",
+      "webhookId": "397b84ac-a269-4295-a47f-4ec05509ae5b"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "45ee92f6-61bb-4761-84c8-f0a7420449c8",
+              "name": "name",
+              "value": "={{ $json.body.name }}",
+              "type": "string"
+            },
+            {
+              "id": "550a23f8-4888-49c2-8259-f93541833f77",
+              "name": "phone",
+              "value": "={{ $json.body.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "0bf3c1bd-3476-4775-a134-61d9015f9d5d",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "76432f21-1cd7-400e-9bbc-adcfa3bf834e",
+              "name": "message",
+              "value": "={{ $json.body.message }}",
+              "type": "string"
+            },
+            {
+              "id": "21b43d28-89af-4eab-b120-9227013fa795",
+              "name": "budget",
+              "value": "={{ $json.body.budget }}",
+              "type": "number"
+            },
+            {
+              "id": "1ec67fa6-bdbf-4c18-b64d-e70e02ee3eb3",
+              "name": "location",
+              "value": "={{ $json.body.location }}",
+              "type": "string"
+            },
+            {
+              "id": "31f5c33f-ee70-44d4-b202-c4f6f8c8fa85",
+              "name": "property_type",
+              "value": "={{ $json.body.property_type }}",
+              "type": "string"
+            },
+            {
+              "id": "95ccb95f-3e8c-4c19-b25d-9ab3da168324",
+              "name": "source",
+              "value": "={{ $json.body.source }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -272,
+        -32
+      ],
+      "id": "93b8b16a-4fe5-4fcd-ae5f-b83da157c280",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "837f06ee-eec5-4688-85b1-6debdceb27ab",
+              "leftValue": "={{$json[\"name\"]}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "90b29e07-8a21-4b3c-9905-75b2357aaea3",
+              "leftValue": "={{$json[\"phone\"]}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "de26117f-4634-47d6-aecc-ace88b6cfc35",
+              "leftValue": "={{$json[\"phone\"]}}",
+              "rightValue": "^(\\d)\\1{9}$",
+              "operator": {
+                "type": "string",
+                "operation": "notRegex"
+              }
+            },
+            {
+              "id": "406ae0d4-47fa-4fcd-8eed-21e6b4f79dd9",
+              "leftValue": "={{$json[\"message\"].length}}",
+              "rightValue": 5,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -64,
+        -32
+      ],
+      "id": "4057cba2-7144-461a-b2a4-e7ef5cf30bd2",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "af0e66de-9619-48af-8a9d-8770547e9714",
+              "leftValue": "={{$json[\"budget\"]}}",
+              "rightValue": 3000000,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "6e2da901-eac8-43a0-a0c7-d10a3e6b8de4",
+              "leftValue": "={{$json[\"budget\"]}}",
+              "rightValue": 10000000,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            },
+            {
+              "id": "ed764e1b-14e4-4ec4-9836-eb7f9f1b108e",
+              "leftValue": "={{ $json[\"location\"].toLowerCase().includes(\"hyderabad\") || $json[\"location\"].toLowerCase().includes(\"secunderabad\") }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c7de5df1-1be0-4c4f-a2c5-1d7e1020ef25",
+              "leftValue": "={{$json[\"property_type\"].toLowerCase()}}",
+              "rightValue": "1bhk",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        144,
+        -208
+      ],
+      "id": "86821513-b8d9-44eb-ab34-fb7e71c55829",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1cmFTuIupmkq5WaKJOlo3MMIgnK0I5J8gF1lUINIMbmM",
+          "mode": "list",
+          "cachedResultName": "AT - 6: Lead Deduplication Optimization & Smart Filtering System (n8n)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cmFTuIupmkq5WaKJOlo3MMIgnK0I5J8gF1lUINIMbmM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 485126145,
+          "mode": "list",
+          "cachedResultName": "Low Quality leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cmFTuIupmkq5WaKJOlo3MMIgnK0I5J8gF1lUINIMbmM/edit#gid=485126145"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $('Webhook').item.json.body.timestamp }}",
+            "Tag": "Low Quality",
+            "Location": "={{$json[\"location\"]}}",
+            "Budget": "={{$json[\"budget\"]}}",
+            "Message": "={{$json[\"message\"]}}",
+            "Phone": "={{$json[\"phone\"]}}",
+            "Name": "={{$json[\"name\"]}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Budget",
+              "displayName": "Budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tag",
+              "displayName": "Tag",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        352,
+        -16
+      ],
+      "id": "3d81ab8f-1ea0-4f6f-8a46-ecbca980ebe2",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "E7JOibYE7Erd58q2",
+          "name": "Google Sheets OAuth2 API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1cmFTuIupmkq5WaKJOlo3MMIgnK0I5J8gF1lUINIMbmM",
+          "mode": "list",
+          "cachedResultName": "AT - 6: Lead Deduplication Optimization & Smart Filtering System (n8n)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cmFTuIupmkq5WaKJOlo3MMIgnK0I5J8gF1lUINIMbmM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Qualified Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cmFTuIupmkq5WaKJOlo3MMIgnK0I5J8gF1lUINIMbmM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('Edit Fields').item.json.name }}",
+            "Phone": "={{ $('Edit Fields').item.json.phone }}",
+            "Message": "={{ $('Edit Fields').item.json.message }}",
+            "Budget": "={{ $('Edit Fields').item.json.budget }}",
+            "Location": "={{ $('Edit Fields').item.json.location }}",
+            "Tag": "Qualified",
+            "Timestamp": "={{ $('Webhook').item.json.body.timestamp }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Budget",
+              "displayName": "Budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tag",
+              "displayName": "Tag",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        864,
+        -240
+      ],
+      "id": "caff1f6d-097b-4b1e-b772-ac9fa51b8336",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "E7JOibYE7Erd58q2",
+          "name": "Google Sheets OAuth2 API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1cmFTuIupmkq5WaKJOlo3MMIgnK0I5J8gF1lUINIMbmM",
+          "mode": "list",
+          "cachedResultName": "AT - 6: Lead Deduplication Optimization & Smart Filtering System (n8n)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cmFTuIupmkq5WaKJOlo3MMIgnK0I5J8gF1lUINIMbmM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Qualified Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cmFTuIupmkq5WaKJOlo3MMIgnK0I5J8gF1lUINIMbmM/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Phone",
+              "lookupValue": "={{$json[\"phone\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        352,
+        -224
+      ],
+      "id": "498e4118-a686-4178-8e95-fc77ad6cd8a7",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "E7JOibYE7Erd58q2",
+          "name": "Google Sheets OAuth2 API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "fbdecfa2-ed74-4703-99ad-2f611a837935",
+              "leftValue": "={{$json}}",
+              "rightValue": 0,
+              "operator": {
+                "type": "object",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        560,
+        -224
+      ],
+      "id": "7021b6ac-d94e-4d9f-9c90-0c8b052890da",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1cmFTuIupmkq5WaKJOlo3MMIgnK0I5J8gF1lUINIMbmM",
+          "mode": "list",
+          "cachedResultName": "AT - 6: Lead Deduplication Optimization & Smart Filtering System (n8n)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cmFTuIupmkq5WaKJOlo3MMIgnK0I5J8gF1lUINIMbmM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1639279549,
+          "mode": "list",
+          "cachedResultName": "Duplicate Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cmFTuIupmkq5WaKJOlo3MMIgnK0I5J8gF1lUINIMbmM/edit#gid=1639279549"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.Name }}",
+            "Phone": "={{ $json.Phone }}",
+            "Message": "={{ $json.Message }}",
+            "Budget": "={{ $json.Budget }}",
+            "Location": "={{ $json.Location }}",
+            "Tag": "Duplicate",
+            "Timestamp": "={{ $json.Timestamp }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Budget",
+              "displayName": "Budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tag",
+              "displayName": "Tag",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        880,
+        0
+      ],
+      "id": "d9cddc8c-3b0a-4c7b-8c90-ab61d802302f",
+      "name": "Append row in sheet2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "E7JOibYE7Erd58q2",
+          "name": "Google Sheets OAuth2 API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5c41ec56-c922-4847-838d-f5875f5e4ab1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a3758e84335a2da3493a4f52f4db92edf1902a29c876846c8d7be868e93b839c"
+  },
+  "id": "lXqIalGvB3Ja7h5i",
+  "tags": []
+}
